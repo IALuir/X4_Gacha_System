@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<diff>
+  <add sel="/language[@id='86']">
+    <page id="11451401" title="Gacha System" descr="Gacha System texts">
+      <t id="1">抽卡系统</t>
+      <t id="2">抽1次</t>
+      <t id="3">抽10次</t>
+      <t id="4">星辉</t>
+      <t id="5">抽卡结果</t>
+      <t id="6">抽卡失败</t>
+      <t id="7">常驻卡池</t>
+      <t id="8">测试卡池，包含基础飞船。</t>
+      <t id="9">活动卡池</t>
+      <t id="10">测试卡池，包含基础飞船。</t>
+      <t id="11">关闭</t>
+    </page>
+  </add>
+</diff>

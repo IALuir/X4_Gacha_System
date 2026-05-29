@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<diff>
+  <add sel="/language[@id='44']">
+    <page id="11451401" title="Gacha System" descr="Gacha System texts">
+      <t id="1">Gacha System</t>
+      <t id="2">Wish x1</t>
+      <t id="3">Wish x10</t>
+      <t id="4">Starlight</t>
+      <t id="5">Draw Result</t>
+      <t id="6">Draw Failed</t>
+      <t id="7">Standard Banner</t>
+      <t id="8">Test pool with basic ships.</t>
+      <t id="9">Event Banner</t>
+      <t id="10">Test pool with basic ships.</t>
+    </page>
+  </add>
+</diff>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gacha>
+  <currency id="primary" label="{11451401,4}" textid="4" amount="1000" />
+  <pools>
+    <pool id="standard" name="{11451401,7}" leftIcon="left_p1" rightPosterIcon="poster_p1" description="{11451401,8}">
+      <item ware="mauler" rarity="5" type="character" probability="0.006" />
+      <item ware="smuggler" rarity="4" type="character" probability="0.051" />
+      <item ware="plasmacannon" rarity="4" type="weapon" probability="0.051" />
+      <item ware="flares" rarity="3" type="mixed" probability="0.892" />
+    </pool>
+    <pool id="standard1" name="{11451401,9}" leftIcon="left_p2" rightPosterIcon="poster_p2" description="{11451401,10}">
+      <item ware="mauler" rarity="5" type="character" probability="0.006" />
+      <item ware="smuggler" rarity="4" type="character" probability="0.051" />
+      <item ware="plasmacannon" rarity="4" type="weapon" probability="0.051" />
+      <item ware="flares" rarity="3" type="mixed" probability="0.892" />
+    </pool>
+  </pools>
+</gacha>

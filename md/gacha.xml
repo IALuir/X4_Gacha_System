@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mdscript name="aegs_gacha_logic" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
+  <cues>
+    <cue name="Root">
+      <actions>
+        <set_value name="$RuntimeCurrencyKeys" exact="[]" />
+        <set_value name="$RuntimeCurrencyValues" exact="[]" />
+      </actions>
+      <cues>
+        <cue name="OnSetQueryDefault" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_SetQueryDefault'" />
+          </conditions>
+          <actions>
+            <set_value name="Root.$QueryDefaultAmount" exact="event.param3" />
+            <debug_text text="'[GACHA][RX][SetQueryDefault] event.param3=' + event.param3 + ' -> Root.$QueryDefaultAmount=' + Root.$QueryDefaultAmount" filter="error" />
+          </actions>
+        </cue>
+
+        <cue name="OnQueryCurrency" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_QueryCurrency'" />
+          </conditions>
+          <actions>
+            <set_value name="$currencyKey" exact="event.param3" />
+            <set_value name="$defaultAmount" exact="Root.$QueryDefaultAmount" />
+            <debug_text text="'[GACHA][RX][QueryCurrency][Raw] key=' + $currencyKey + ' default=' + $defaultAmount" filter="error" />
+
+            <do_if value="not $currencyKey">
+              <set_value name="$currencyKey" exact="'primary'" />
+            </do_if>
+            <do_if value="$currencyKey eq ''">
+              <set_value name="$currencyKey" exact="'primary'" />
+            </do_if>
+            <do_if value="not $defaultAmount">
+              <set_value name="$defaultAmount" exact="100" />
+            </do_if>
+            <do_if value="$defaultAmount lt 1">
+              <set_value name="$defaultAmount" exact="100" />
+            </do_if>
+
+            <set_value name="$currencyIndex" exact="Root.$RuntimeCurrencyKeys.indexof.{$currencyKey}" />
+            <do_if value="not $currencyIndex">
+              <append_to_list name="Root.$RuntimeCurrencyKeys" exact="$currencyKey" />
+              <append_to_list name="Root.$RuntimeCurrencyValues" exact="$defaultAmount" />
+              <set_value name="$currencyIndex" exact="Root.$RuntimeCurrencyKeys.count" />
+              <debug_text text="'[GACHA][State][QueryCurrency] init key=' + $currencyKey + ' value=' + $defaultAmount" filter="error" />
+            </do_if>
+            <set_value name="$currentCurrency" exact="Root.$RuntimeCurrencyValues.{$currencyIndex}" />
+            <debug_text text="'[GACHA][State][QueryCurrency] keys=' + Root.$RuntimeCurrencyKeys + ' values=' + Root.$RuntimeCurrencyValues" filter="error" />
+
+            <debug_text text="'[GACHA][State][QueryCurrency] read key=' + $currencyKey + ' idx=' + $currencyIndex + ' value=' + $currentCurrency" filter="error" />
+            <set_value name="$payload" exact="'%s|%s'.[$currencyKey, $currentCurrency]" />
+            <debug_text text="'[GACHA][TX][CurrencySync] payload=' + $payload" filter="error" />
+            <raise_lua_event name="'GS.Gacha.CurrencySync'" param="$payload" />
+          </actions>
+        </cue>
+
+        <cue name="OnExtSetCurrencyKey" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_ExtSetCurrencyKey'" />
+          </conditions>
+          <actions>
+            <set_value name="Root.$ExtCurrencyKey" exact="event.param3" />
+            <debug_text text="'[GACHA][RX][ExtSetCurrencyKey] key=' + Root.$ExtCurrencyKey" filter="error" />
+          </actions>
+        </cue>
+
+        <cue name="OnExtSetCurrencyValue" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_ExtSetCurrencyValue'" />
+          </conditions>
+          <actions>
+            <set_value name="Root.$ExtCurrencyValue" exact="event.param3" />
+            <debug_text text="'[GACHA][RX][ExtSetCurrencyValue] value=' + Root.$ExtCurrencyValue" filter="error" />
+          </actions>
+        </cue>
+
+        <cue name="OnExtSetCurrencyDelta" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_ExtSetCurrencyDelta'" />
+          </conditions>
+          <actions>
+            <set_value name="Root.$ExtCurrencyDelta" exact="event.param3" />
+            <debug_text text="'[GACHA][RX][ExtSetCurrencyDelta] delta=' + Root.$ExtCurrencyDelta" filter="error" />
+          </actions>
+        </cue>
+
+        <cue name="OnExtSetCurrency" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_ExtSetCurrency'" />
+          </conditions>
+          <actions>
+            <set_value name="$currencyKey" exact="Root.$ExtCurrencyKey" />
+            <set_value name="$targetValue" exact="Root.$ExtCurrencyValue" />
+            <do_if value="not $currencyKey">
+              <set_value name="$currencyKey" exact="'primary'" />
+            </do_if>
+            <do_if value="$currencyKey eq ''">
+              <set_value name="$currencyKey" exact="'primary'" />
+            </do_if>
+            <do_if value="not $targetValue">
+              <set_value name="$targetValue" exact="0" />
+            </do_if>
+            <do_if value="$targetValue lt 0">
+              <set_value name="$targetValue" exact="0" />
+            </do_if>
+
+            <set_value name="$currencyIndex" exact="Root.$RuntimeCurrencyKeys.indexof.{$currencyKey}" />
+            <do_if value="not $currencyIndex">
+              <append_to_list name="Root.$RuntimeCurrencyKeys" exact="$currencyKey" />
+              <append_to_list name="Root.$RuntimeCurrencyValues" exact="$targetValue" />
+              <set_value name="$currencyIndex" exact="Root.$RuntimeCurrencyKeys.count" />
+            </do_if>
+            <do_if value="$currencyIndex">
+              <set_value name="Root.$RuntimeCurrencyValues.{$currencyIndex}" exact="$targetValue" />
+            </do_if>
+
+            <set_value name="$payload" exact="'%s|%s'.[$currencyKey, $targetValue]" />
+            <debug_text text="'[GACHA][TX][ExtSetCurrency] payload=' + $payload" filter="error" />
+            <raise_lua_event name="'GS.Gacha.CurrencySync'" param="$payload" />
+          </actions>
+        </cue>
+
+        <cue name="OnExtAddCurrency" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_ExtAddCurrency'" />
+          </conditions>
+          <actions>
+            <set_value name="$currencyKey" exact="Root.$ExtCurrencyKey" />
+            <set_value name="$delta" exact="Root.$ExtCurrencyDelta" />
+            <do_if value="not $currencyKey">
+              <set_value name="$currencyKey" exact="'primary'" />
+            </do_if>
+            <do_if value="$currencyKey eq ''">
+              <set_value name="$currencyKey" exact="'primary'" />
+            </do_if>
+            <do_if value="not $delta">
+              <set_value name="$delta" exact="0" />
+            </do_if>
+
+            <set_value name="$currencyIndex" exact="Root.$RuntimeCurrencyKeys.indexof.{$currencyKey}" />
+            <do_if value="not $currencyIndex">
+              <append_to_list name="Root.$RuntimeCurrencyKeys" exact="$currencyKey" />
+              <append_to_list name="Root.$RuntimeCurrencyValues" exact="0" />
+              <set_value name="$currencyIndex" exact="Root.$RuntimeCurrencyKeys.count" />
+            </do_if>
+
+            <set_value name="$currentValue" exact="Root.$RuntimeCurrencyValues.{$currencyIndex}" />
+            <set_value name="$newValue" exact="$currentValue + $delta" />
+            <do_if value="$newValue lt 0">
+              <set_value name="$newValue" exact="0" />
+            </do_if>
+            <set_value name="Root.$RuntimeCurrencyValues.{$currencyIndex}" exact="$newValue" />
+
+            <set_value name="$payload" exact="'%s|%s'.[$currencyKey, $newValue]" />
+            <debug_text text="'[GACHA][TX][ExtAddCurrency] payload=' + $payload" filter="error" />
+            <raise_lua_event name="'GS.Gacha.CurrencySync'" param="$payload" />
+          </actions>
+        </cue>
+
+        <cue name="OnSetDrawPoolId" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_SetDrawPoolId'" />
+          </conditions>
+          <actions>
+            <set_value name="Root.$DrawPoolId" exact="event.param3" />
+            <debug_text text="'[GACHA][RX][SetDrawPoolId] event.param3=' + event.param3 + ' -> Root.$DrawPoolId=' + Root.$DrawPoolId" filter="error" />
+          </actions>
+        </cue>
+
+        <cue name="OnSetDrawCurrencyKey" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_SetDrawCurrencyKey'" />
+          </conditions>
+          <actions>
+            <set_value name="Root.$DrawCurrencyKey" exact="event.param3" />
+            <debug_text text="'[GACHA][RX][SetDrawCurrencyKey] event.param3=' + event.param3 + ' -> Root.$DrawCurrencyKey=' + Root.$DrawCurrencyKey" filter="error" />
+          </actions>
+        </cue>
+
+        <cue name="OnSetDrawDefault" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_SetDrawDefault'" />
+          </conditions>
+          <actions>
+            <set_value name="Root.$DrawDefaultAmount" exact="event.param3" />
+            <debug_text text="'[GACHA][RX][SetDrawDefault] event.param3=' + event.param3 + ' -> Root.$DrawDefaultAmount=' + Root.$DrawDefaultAmount" filter="error" />
+          </actions>
+        </cue>
+
+        <cue name="OnSetDrawCost" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_SetDrawCost'" />
+          </conditions>
+          <actions>
+            <set_value name="Root.$DrawCost" exact="event.param3" />
+            <debug_text text="'[GACHA][RX][SetDrawCost] event.param3=' + event.param3 + ' -> Root.$DrawCost=' + Root.$DrawCost" filter="error" />
+          </actions>
+        </cue>
+
+        <cue name="OnSetDrawCount" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_SetDrawCount'" />
+          </conditions>
+          <actions>
+            <set_value name="Root.$DrawCount" exact="event.param3" />
+            <debug_text text="'[GACHA][RX][SetDrawCount] event.param3=' + event.param3 + ' -> Root.$DrawCount=' + Root.$DrawCount" filter="error" />
+          </actions>
+        </cue>
+
+        <cue name="OnResetDrawItems" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_ResetDrawItems'" />
+          </conditions>
+          <actions>
+            <set_value name="Root.$DrawItemWares" exact="[]" />
+            <set_value name="Root.$DrawItemWeights" exact="[]" />
+            <debug_text text="'[GACHA][RX][ResetDrawItems] cleared'" filter="error" />
+          </actions>
+        </cue>
+
+        <cue name="OnAddDrawItemCode" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_AddDrawItemCode'" />
+          </conditions>
+          <actions>
+            <set_value name="$itemCode" exact="event.param3" />
+            <debug_text text="'[GACHA][RX][AddDrawItemCode][Raw] param3=' + event.param3" filter="error" />
+            <append_to_list name="Root.$DrawItemWares" exact="$itemCode" />
+            <debug_text text="'[GACHA][RX][AddDrawItemCode] code=' + $itemCode + ' count=' + Root.$DrawItemWares.count + ' wares=' + Root.$DrawItemWares" filter="error" />
+          </actions>
+        </cue>
+
+        <cue name="OnAddDrawItemWeight" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_AddDrawItemWeight'" />
+          </conditions>
+          <actions>
+            <set_value name="$weight" exact="event.param3" />
+            <do_if value="not $weight or $weight le 0">
+              <set_value name="$weight" exact="1" />
+            </do_if>
+            <append_to_list name="Root.$DrawItemWeights" exact="$weight" />
+            <debug_text text="'[GACHA][RX][AddDrawItemWeight] weight=' + $weight + ' count=' + Root.$DrawItemWeights.count" filter="error" />
+          </actions>
+        </cue>
+
+        <cue name="OnDrawRequest" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_DrawRequest'" />
+          </conditions>
+          <actions>
+            <set_value name="$poolId" exact="Root.$DrawPoolId" />
+            <set_value name="$currencyKey" exact="Root.$DrawCurrencyKey" />
+            <set_value name="$defaultAmount" exact="Root.$DrawDefaultAmount" />
+            <set_value name="$cost" exact="Root.$DrawCost" />
+            <set_value name="$drawCount" exact="Root.$DrawCount" />
+            <debug_text text="'[GACHA][RX][DrawRequest][Raw] pool=' + $poolId + ' key=' + $currencyKey + ' default=' + $defaultAmount + ' cost=' + $cost + ' count=' + $drawCount" filter="error" />
+            <debug_text text="'[GACHA][RX][DrawRequest][Items] wares=' + Root.$DrawItemWares + ' weights=' + Root.$DrawItemWeights" filter="error" />
+
+            <do_if value="not $poolId">
+              <set_value name="$poolId" exact="'unknown'" />
+            </do_if>
+            <do_if value="$poolId eq ''">
+              <set_value name="$poolId" exact="'unknown'" />
+            </do_if>
+            <do_if value="not $currencyKey">
+              <set_value name="$currencyKey" exact="'primary'" />
+            </do_if>
+            <do_if value="$currencyKey eq ''">
+              <set_value name="$currencyKey" exact="'primary'" />
+            </do_if>
+            <do_if value="not $defaultAmount">
+              <set_value name="$defaultAmount" exact="100" />
+            </do_if>
+            <do_if value="$defaultAmount lt 1">
+              <set_value name="$defaultAmount" exact="100" />
+            </do_if>
+            <do_if value="not $cost">
+              <set_value name="$cost" exact="10" />
+            </do_if>
+            <do_if value="$cost lt 1">
+              <set_value name="$cost" exact="10" />
+            </do_if>
+            <do_if value="not $drawCount">
+              <set_value name="$drawCount" exact="1" />
+            </do_if>
+            <do_if value="$drawCount lt 1">
+              <set_value name="$drawCount" exact="1" />
+            </do_if>
+
+            <set_value name="$currencyIndex" exact="Root.$RuntimeCurrencyKeys.indexof.{$currencyKey}" />
+            <do_if value="not $currencyIndex">
+              <append_to_list name="Root.$RuntimeCurrencyKeys" exact="$currencyKey" />
+              <append_to_list name="Root.$RuntimeCurrencyValues" exact="$defaultAmount" />
+              <set_value name="$currencyIndex" exact="Root.$RuntimeCurrencyKeys.count" />
+              <debug_text text="'[GACHA][State][DrawRequest] init key=' + $currencyKey + ' value=' + $defaultAmount" filter="error" />
+            </do_if>
+            <set_value name="$currentCurrency" exact="Root.$RuntimeCurrencyValues.{$currencyIndex}" />
+
+            <debug_text text="'[GACHA][State][DrawRequest] before spend key=' + $currencyKey + ' idx=' + $currencyIndex + ' value=' + $currentCurrency" filter="error" />
+            <do_if value="$currentCurrency lt $cost">
+              <set_value name="$failPayload" exact="'fail|not_enough_currency|%s|%s|'.[$poolId, $currentCurrency]" />
+              <debug_text text="'[GACHA][TX][DrawResult][Fail] payload=' + $failPayload" filter="error" />
+              <raise_lua_event name="'GS.Gacha.DrawResult'" param="$failPayload" />
+            </do_if>
+            <do_if value="$currentCurrency ge $cost">
+              <set_value name="$newCurrency" exact="$currentCurrency - $cost" />
+              <set_value name="Root.$RuntimeCurrencyValues.{$currencyIndex}" exact="$newCurrency" />
+              <debug_text text="'[GACHA][State][DrawRequest] after spend key=' + $currencyKey + ' idx=' + $currencyIndex + ' value=' + $newCurrency" filter="error" />
+              <debug_text text="'[GACHA][State][DrawRequest] keys=' + Root.$RuntimeCurrencyKeys + ' values=' + Root.$RuntimeCurrencyValues" filter="error" />
+
+              <set_value name="$resultRewards" exact="''" />
+              <set_value name="$hasRewards" exact="0" />
+              <set_value name="$rewardWares" exact="[]" />
+              <set_value name="$itemCount" exact="Root.$DrawItemWares.count" />
+              <set_value name="$weightCount" exact="Root.$DrawItemWeights.count" />
+              <set_value name="$pairCount" exact="$itemCount" />
+              <do_if value="$weightCount lt $pairCount">
+                <set_value name="$pairCount" exact="$weightCount" />
+              </do_if>
+
+              <do_if value="$pairCount gt 0">
+                <set_value name="$drawIndex" exact="1" />
+                <do_while value="$drawIndex le $drawCount">
+                  <set_value name="$selectedIndex" exact="0" />
+                  <set_value name="$totalWeight" exact="0.0f" />
+                  <set_value name="$i" exact="1" />
+                  <do_while value="$i le $pairCount">
+                    <set_value name="$w" exact="Root.$DrawItemWeights.{$i}" />
+                    <do_if value="not $w or $w le 0">
+                      <set_value name="$w" exact="1" />
+                    </do_if>
+                    <set_value name="$totalWeight" exact="$totalWeight + $w" />
+                    <set_value name="$i" exact="$i + 1" />
+                  </do_while>
+                  <do_if value="$totalWeight le 0">
+                    <set_value name="$totalWeight" exact="$pairCount" />
+                  </do_if>
+
+                  <set_value name="$r" exact="[0.0f, $totalWeight].randominrange" />
+                  <set_value name="$accWeight" exact="0.0f" />
+                  <set_value name="$i" exact="1" />
+                  <do_while value="$i le $pairCount">
+                    <set_value name="$weightCandidate" exact="Root.$DrawItemWeights.{$i}" />
+                    <do_if value="not $weightCandidate or $weightCandidate le 0">
+                      <set_value name="$weightCandidate" exact="1" />
+                    </do_if>
+                    <set_value name="$accWeight" exact="$accWeight + $weightCandidate" />
+                    <do_if value="$selectedIndex lt 1 and $r le $accWeight">
+                      <set_value name="$selectedIndex" exact="$i" />
+                    </do_if>
+                    <set_value name="$i" exact="$i + 1" />
+                  </do_while>
+
+                  <do_if value="$selectedIndex lt 1">
+                    <set_value name="$selectedIndex" exact="$pairCount" />
+                  </do_if>
+                  <set_value name="$selectedWare" exact="Root.$DrawItemWares.{$selectedIndex}" />
+                  <debug_text text="'[GACHA][State][DrawRequest] pick i=' + $drawIndex + ' r=' + $r + ' idx=' + $selectedIndex + ' ware=' + $selectedWare" filter="error" />
+                  <set_value name="$selectedWareRef" exact="ware.{$selectedWare}" />
+                  <append_to_list name="$rewardWares" exact="$selectedWareRef" />
+                  <set_value name="$rewardEntry" exact="'%s:1'.[$selectedWare]" />
+                  <do_if value="$hasRewards lt 1">
+                    <set_value name="$resultRewards" exact="$rewardEntry" />
+                    <set_value name="$hasRewards" exact="1" />
+                  </do_if>
+                  <do_if value="$hasRewards ge 1 and $drawIndex gt 1">
+                    <set_value name="$resultRewards" exact="'%s,%s'.[$resultRewards, $rewardEntry]" />
+                  </do_if>
+                  <debug_text text="'[GACHA][State][DrawRequest] append entry=' + $rewardEntry + ' rewards_now=' + $resultRewards" filter="error" />
+                  <set_value name="$drawIndex" exact="$drawIndex + 1" />
+                </do_while>
+              </do_if>
+              <do_if value="$rewardWares.count gt 0">
+                <debug_text text="'[GACHA][Grant][Blueprints] wares=' + $rewardWares" filter="error" />
+                <add_blueprints wares="$rewardWares" />
+              </do_if>
+              <debug_text text="'[GACHA][State][DrawRequest] rewards=' + $resultRewards" filter="error" />
+
+              <set_value name="$syncPayload" exact="'%s|%s'.[$currencyKey, $newCurrency]" />
+              <debug_text text="'[GACHA][TX][CurrencySync] payload=' + $syncPayload" filter="error" />
+              <raise_lua_event name="'GS.Gacha.CurrencySync'" param="$syncPayload" />
+
+              <set_value name="$okPayload" exact="'ok|ok|%s|%s|%s'.[$drawCount, $newCurrency, $resultRewards]" />
+              <debug_text text="'[GACHA][TX][DrawResult][Ok] payload=' + $okPayload" filter="error" />
+              <raise_lua_event name="'GS.Gacha.DrawResult'" param="$okPayload" />
+            </do_if>
+          </actions>
+        </cue>
+      </cues>
+    </cue>
+  </cues>
+</mdscript>

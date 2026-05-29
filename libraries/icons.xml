@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<icons>
+ <icon name="poster_*" texture="extensions\gacha_system\assets\gacha_icons\poster\*.tga" height="1920" width="1080"></icon>
+ <icon name="left_*" texture="extensions\gacha_system\assets\gacha_icons\left\*.tga" height="480" width="270"></icon>
+</icons>
+

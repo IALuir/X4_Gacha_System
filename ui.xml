@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon name="gs_ui" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../core/addon.xsd">
+  <environment type="menus">
+    <file name="ui/gacha_pools.lua" />
+    <file name="ui/gs_ui.lua" />
+    <file name="ui/menu_gacha.lua" />
+  </environment>
+</addon>
