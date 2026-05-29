@@ -623,22 +623,38 @@ function menu.requestDraw(drawCount)
 	end
 
 	if AddUITriggeredEvent then
+		local guarantee = (type(pool.guarantee) == "table") and pool.guarantee or {}
+		local tenPullMinRarity = tonumber(guarantee.tenPullMinRarity) or 0
+		local pityRarity = tonumber(guarantee.pityRarity) or 0
+		local pityThreshold = tonumber(guarantee.pityThreshold) or 0
+		if tenPullMinRarity < 0 then tenPullMinRarity = 0 end
+		if pityRarity < 0 then pityRarity = 0 end
+		if pityThreshold < 0 then pityThreshold = 0 end
+
 		AddUITriggeredEvent("GS_GachaMenu", "GS_SetDrawPoolId", poolid)
 		AddUITriggeredEvent("GS_GachaMenu", "GS_SetDrawCurrencyKey", currencyKey)
 		AddUITriggeredEvent("GS_GachaMenu", "GS_SetDrawDefault", menu.getCurrencyDefaultAmount(currencyKey))
 		AddUITriggeredEvent("GS_GachaMenu", "GS_SetDrawCost", totalCost)
 		AddUITriggeredEvent("GS_GachaMenu", "GS_SetDrawCount", drawCount)
+		AddUITriggeredEvent("GS_GachaMenu", "GS_SetDrawTenPullMinRarity", tenPullMinRarity)
+		AddUITriggeredEvent("GS_GachaMenu", "GS_SetDrawPityRarity", pityRarity)
+		AddUITriggeredEvent("GS_GachaMenu", "GS_SetDrawPityThreshold", pityThreshold)
 		AddUITriggeredEvent("GS_GachaMenu", "GS_ResetDrawItems")
 		for _, item in ipairs(pool.items) do
 			local ware = tostring(item.ware or "")
 			if ware ~= "" then
 				local weight = tonumber(item.probability) or tonumber(item.weight) or 0
+				local rarity = tonumber(item.rarity) or 1
 				if weight <= 0 then
 					weight = 1
 				end
-				DebugError(string.format("Gacha send item: ware=%s weight=%s", ware, tostring(weight)))
+				if rarity < 0 then
+					rarity = 0
+				end
+				-- DebugError(string.format("Gacha send item: ware=%s weight=%s", ware, tostring(weight)))
 				AddUITriggeredEvent("GS_GachaMenu", "GS_AddDrawItemCode", ware)
 				AddUITriggeredEvent("GS_GachaMenu", "GS_AddDrawItemWeight", weight)
+				AddUITriggeredEvent("GS_GachaMenu", "GS_AddDrawItemRarity", rarity)
 			end
 		end
 		AddUITriggeredEvent("GS_GachaMenu", "GS_DrawRequest")

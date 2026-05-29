@@ -1,10 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <mdscript name="aegs_gacha_logic" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="md.xsd">
   <cues>
     <cue name="Root">
       <actions>
         <set_value name="$RuntimeCurrencyKeys" exact="[]" />
         <set_value name="$RuntimeCurrencyValues" exact="[]" />
+        <set_value name="$RuntimePityPoolIds" exact="[]" />
+        <set_value name="$RuntimePityCounts" exact="[]" />
       </actions>
       <cues>
         <cue name="OnSetQueryDefault" instantiate="true">
@@ -13,7 +15,7 @@
           </conditions>
           <actions>
             <set_value name="Root.$QueryDefaultAmount" exact="event.param3" />
-            <debug_text text="'[GACHA][RX][SetQueryDefault] event.param3=' + event.param3 + ' -> Root.$QueryDefaultAmount=' + Root.$QueryDefaultAmount" filter="error" />
+            <!-- <debug_text text="'[GACHA][RX][SetQueryDefault] event.param3=' + event.param3 + ' -> Root.$QueryDefaultAmount=' + Root.$QueryDefaultAmount" filter="error" /> -->
           </actions>
         </cue>
 
@@ -24,12 +26,12 @@
           <actions>
             <set_value name="$currencyKey" exact="event.param3" />
             <set_value name="$defaultAmount" exact="Root.$QueryDefaultAmount" />
-            <debug_text text="'[GACHA][RX][QueryCurrency][Raw] key=' + $currencyKey + ' default=' + $defaultAmount" filter="error" />
+            <!-- <debug_text text="'[GACHA][RX][QueryCurrency][Raw] key=' + $currencyKey + ' default=' + $defaultAmount" filter="error" /> -->
 
             <do_if value="not $currencyKey">
               <set_value name="$currencyKey" exact="'primary'" />
             </do_if>
-            <do_if value="$currencyKey eq ''">
+            <do_if value="$currencyKey == ''">
               <set_value name="$currencyKey" exact="'primary'" />
             </do_if>
             <do_if value="not $defaultAmount">
@@ -44,14 +46,14 @@
               <append_to_list name="Root.$RuntimeCurrencyKeys" exact="$currencyKey" />
               <append_to_list name="Root.$RuntimeCurrencyValues" exact="$defaultAmount" />
               <set_value name="$currencyIndex" exact="Root.$RuntimeCurrencyKeys.count" />
-              <debug_text text="'[GACHA][State][QueryCurrency] init key=' + $currencyKey + ' value=' + $defaultAmount" filter="error" />
+              <!-- <debug_text text="'[GACHA][State][QueryCurrency] init key=' + $currencyKey + ' value=' + $defaultAmount" filter="error" /> -->
             </do_if>
             <set_value name="$currentCurrency" exact="Root.$RuntimeCurrencyValues.{$currencyIndex}" />
-            <debug_text text="'[GACHA][State][QueryCurrency] keys=' + Root.$RuntimeCurrencyKeys + ' values=' + Root.$RuntimeCurrencyValues" filter="error" />
+            <!-- <debug_text text="'[GACHA][State][QueryCurrency] keys=' + Root.$RuntimeCurrencyKeys + ' values=' + Root.$RuntimeCurrencyValues" filter="error" /> -->
 
-            <debug_text text="'[GACHA][State][QueryCurrency] read key=' + $currencyKey + ' idx=' + $currencyIndex + ' value=' + $currentCurrency" filter="error" />
+            <!-- <debug_text text="'[GACHA][State][QueryCurrency] read key=' + $currencyKey + ' idx=' + $currencyIndex + ' value=' + $currentCurrency" filter="error" /> -->
             <set_value name="$payload" exact="'%s|%s'.[$currencyKey, $currentCurrency]" />
-            <debug_text text="'[GACHA][TX][CurrencySync] payload=' + $payload" filter="error" />
+            <!-- <debug_text text="'[GACHA][TX][CurrencySync] payload=' + $payload" filter="error" /> -->
             <raise_lua_event name="'GS.Gacha.CurrencySync'" param="$payload" />
           </actions>
         </cue>
@@ -62,7 +64,7 @@
           </conditions>
           <actions>
             <set_value name="Root.$ExtCurrencyKey" exact="event.param3" />
-            <debug_text text="'[GACHA][RX][ExtSetCurrencyKey] key=' + Root.$ExtCurrencyKey" filter="error" />
+            <!-- <debug_text text="'[GACHA][RX][ExtSetCurrencyKey] key=' + Root.$ExtCurrencyKey" filter="error" /> -->
           </actions>
         </cue>
 
@@ -72,7 +74,7 @@
           </conditions>
           <actions>
             <set_value name="Root.$ExtCurrencyValue" exact="event.param3" />
-            <debug_text text="'[GACHA][RX][ExtSetCurrencyValue] value=' + Root.$ExtCurrencyValue" filter="error" />
+            <!-- <debug_text text="'[GACHA][RX][ExtSetCurrencyValue] value=' + Root.$ExtCurrencyValue" filter="error" /> -->
           </actions>
         </cue>
 
@@ -82,7 +84,7 @@
           </conditions>
           <actions>
             <set_value name="Root.$ExtCurrencyDelta" exact="event.param3" />
-            <debug_text text="'[GACHA][RX][ExtSetCurrencyDelta] delta=' + Root.$ExtCurrencyDelta" filter="error" />
+            <!-- <debug_text text="'[GACHA][RX][ExtSetCurrencyDelta] delta=' + Root.$ExtCurrencyDelta" filter="error" /> -->
           </actions>
         </cue>
 
@@ -96,7 +98,7 @@
             <do_if value="not $currencyKey">
               <set_value name="$currencyKey" exact="'primary'" />
             </do_if>
-            <do_if value="$currencyKey eq ''">
+            <do_if value="$currencyKey == ''">
               <set_value name="$currencyKey" exact="'primary'" />
             </do_if>
             <do_if value="not $targetValue">
@@ -117,7 +119,7 @@
             </do_if>
 
             <set_value name="$payload" exact="'%s|%s'.[$currencyKey, $targetValue]" />
-            <debug_text text="'[GACHA][TX][ExtSetCurrency] payload=' + $payload" filter="error" />
+            <!-- <debug_text text="'[GACHA][TX][ExtSetCurrency] payload=' + $payload" filter="error" /> -->
             <raise_lua_event name="'GS.Gacha.CurrencySync'" param="$payload" />
           </actions>
         </cue>
@@ -132,7 +134,7 @@
             <do_if value="not $currencyKey">
               <set_value name="$currencyKey" exact="'primary'" />
             </do_if>
-            <do_if value="$currencyKey eq ''">
+            <do_if value="$currencyKey == ''">
               <set_value name="$currencyKey" exact="'primary'" />
             </do_if>
             <do_if value="not $delta">
@@ -154,7 +156,7 @@
             <set_value name="Root.$RuntimeCurrencyValues.{$currencyIndex}" exact="$newValue" />
 
             <set_value name="$payload" exact="'%s|%s'.[$currencyKey, $newValue]" />
-            <debug_text text="'[GACHA][TX][ExtAddCurrency] payload=' + $payload" filter="error" />
+            <!-- <debug_text text="'[GACHA][TX][ExtAddCurrency] payload=' + $payload" filter="error" /> -->
             <raise_lua_event name="'GS.Gacha.CurrencySync'" param="$payload" />
           </actions>
         </cue>
@@ -165,7 +167,7 @@
           </conditions>
           <actions>
             <set_value name="Root.$DrawPoolId" exact="event.param3" />
-            <debug_text text="'[GACHA][RX][SetDrawPoolId] event.param3=' + event.param3 + ' -> Root.$DrawPoolId=' + Root.$DrawPoolId" filter="error" />
+            <!-- <debug_text text="'[GACHA][RX][SetDrawPoolId] event.param3=' + event.param3 + ' -> Root.$DrawPoolId=' + Root.$DrawPoolId" filter="error" /> -->
           </actions>
         </cue>
 
@@ -175,7 +177,7 @@
           </conditions>
           <actions>
             <set_value name="Root.$DrawCurrencyKey" exact="event.param3" />
-            <debug_text text="'[GACHA][RX][SetDrawCurrencyKey] event.param3=' + event.param3 + ' -> Root.$DrawCurrencyKey=' + Root.$DrawCurrencyKey" filter="error" />
+            <!-- <debug_text text="'[GACHA][RX][SetDrawCurrencyKey] event.param3=' + event.param3 + ' -> Root.$DrawCurrencyKey=' + Root.$DrawCurrencyKey" filter="error" /> -->
           </actions>
         </cue>
 
@@ -185,7 +187,7 @@
           </conditions>
           <actions>
             <set_value name="Root.$DrawDefaultAmount" exact="event.param3" />
-            <debug_text text="'[GACHA][RX][SetDrawDefault] event.param3=' + event.param3 + ' -> Root.$DrawDefaultAmount=' + Root.$DrawDefaultAmount" filter="error" />
+            <!-- <debug_text text="'[GACHA][RX][SetDrawDefault] event.param3=' + event.param3 + ' -> Root.$DrawDefaultAmount=' + Root.$DrawDefaultAmount" filter="error" /> -->
           </actions>
         </cue>
 
@@ -195,7 +197,7 @@
           </conditions>
           <actions>
             <set_value name="Root.$DrawCost" exact="event.param3" />
-            <debug_text text="'[GACHA][RX][SetDrawCost] event.param3=' + event.param3 + ' -> Root.$DrawCost=' + Root.$DrawCost" filter="error" />
+            <!-- <debug_text text="'[GACHA][RX][SetDrawCost] event.param3=' + event.param3 + ' -> Root.$DrawCost=' + Root.$DrawCost" filter="error" /> -->
           </actions>
         </cue>
 
@@ -205,7 +207,37 @@
           </conditions>
           <actions>
             <set_value name="Root.$DrawCount" exact="event.param3" />
-            <debug_text text="'[GACHA][RX][SetDrawCount] event.param3=' + event.param3 + ' -> Root.$DrawCount=' + Root.$DrawCount" filter="error" />
+            <!-- <debug_text text="'[GACHA][RX][SetDrawCount] event.param3=' + event.param3 + ' -> Root.$DrawCount=' + Root.$DrawCount" filter="error" /> -->
+          </actions>
+        </cue>
+
+        <cue name="OnSetDrawTenPullMinRarity" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_SetDrawTenPullMinRarity'" />
+          </conditions>
+          <actions>
+            <set_value name="Root.$DrawTenPullMinRarity" exact="event.param3" />
+            <!-- <debug_text text="'[GACHA][RX][SetDrawTenPullMinRarity] event.param3=' + event.param3 + ' -> Root.$DrawTenPullMinRarity=' + Root.$DrawTenPullMinRarity" filter="error" /> -->
+          </actions>
+        </cue>
+
+        <cue name="OnSetDrawPityRarity" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_SetDrawPityRarity'" />
+          </conditions>
+          <actions>
+            <set_value name="Root.$DrawPityRarity" exact="event.param3" />
+            <!-- <debug_text text="'[GACHA][RX][SetDrawPityRarity] event.param3=' + event.param3 + ' -> Root.$DrawPityRarity=' + Root.$DrawPityRarity" filter="error" /> -->
+          </actions>
+        </cue>
+
+        <cue name="OnSetDrawPityThreshold" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_SetDrawPityThreshold'" />
+          </conditions>
+          <actions>
+            <set_value name="Root.$DrawPityThreshold" exact="event.param3" />
+            <!-- <debug_text text="'[GACHA][RX][SetDrawPityThreshold] event.param3=' + event.param3 + ' -> Root.$DrawPityThreshold=' + Root.$DrawPityThreshold" filter="error" /> -->
           </actions>
         </cue>
 
@@ -216,7 +248,8 @@
           <actions>
             <set_value name="Root.$DrawItemWares" exact="[]" />
             <set_value name="Root.$DrawItemWeights" exact="[]" />
-            <debug_text text="'[GACHA][RX][ResetDrawItems] cleared'" filter="error" />
+            <set_value name="Root.$DrawItemRarities" exact="[]" />
+            <!-- <debug_text text="'[GACHA][RX][ResetDrawItems] cleared'" filter="error" /> -->
           </actions>
         </cue>
 
@@ -226,9 +259,9 @@
           </conditions>
           <actions>
             <set_value name="$itemCode" exact="event.param3" />
-            <debug_text text="'[GACHA][RX][AddDrawItemCode][Raw] param3=' + event.param3" filter="error" />
+            <!-- <debug_text text="'[GACHA][RX][AddDrawItemCode][Raw] param3=' + event.param3" filter="error" /> -->
             <append_to_list name="Root.$DrawItemWares" exact="$itemCode" />
-            <debug_text text="'[GACHA][RX][AddDrawItemCode] code=' + $itemCode + ' count=' + Root.$DrawItemWares.count + ' wares=' + Root.$DrawItemWares" filter="error" />
+            <!-- <debug_text text="'[GACHA][RX][AddDrawItemCode] code=' + $itemCode + ' count=' + Root.$DrawItemWares.count + ' wares=' + Root.$DrawItemWares" filter="error" /> -->
           </actions>
         </cue>
 
@@ -242,7 +275,21 @@
               <set_value name="$weight" exact="1" />
             </do_if>
             <append_to_list name="Root.$DrawItemWeights" exact="$weight" />
-            <debug_text text="'[GACHA][RX][AddDrawItemWeight] weight=' + $weight + ' count=' + Root.$DrawItemWeights.count" filter="error" />
+            <!-- <debug_text text="'[GACHA][RX][AddDrawItemWeight] weight=' + $weight + ' count=' + Root.$DrawItemWeights.count" filter="error" /> -->
+          </actions>
+        </cue>
+
+        <cue name="OnAddDrawItemRarity" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'GS_GachaMenu'" control="'GS_AddDrawItemRarity'" />
+          </conditions>
+          <actions>
+            <set_value name="$rarity" exact="event.param3" />
+            <do_if value="not $rarity or $rarity lt 0">
+              <set_value name="$rarity" exact="0" />
+            </do_if>
+            <append_to_list name="Root.$DrawItemRarities" exact="$rarity" />
+            <!-- <debug_text text="'[GACHA][RX][AddDrawItemRarity] rarity=' + $rarity + ' count=' + Root.$DrawItemRarities.count" filter="error" /> -->
           </actions>
         </cue>
 
@@ -256,19 +303,22 @@
             <set_value name="$defaultAmount" exact="Root.$DrawDefaultAmount" />
             <set_value name="$cost" exact="Root.$DrawCost" />
             <set_value name="$drawCount" exact="Root.$DrawCount" />
-            <debug_text text="'[GACHA][RX][DrawRequest][Raw] pool=' + $poolId + ' key=' + $currencyKey + ' default=' + $defaultAmount + ' cost=' + $cost + ' count=' + $drawCount" filter="error" />
-            <debug_text text="'[GACHA][RX][DrawRequest][Items] wares=' + Root.$DrawItemWares + ' weights=' + Root.$DrawItemWeights" filter="error" />
+            <set_value name="$tenPullMinRarity" exact="Root.$DrawTenPullMinRarity" />
+            <set_value name="$pityRarity" exact="Root.$DrawPityRarity" />
+            <set_value name="$pityThreshold" exact="Root.$DrawPityThreshold" />
+            <!-- <debug_text text="'[GACHA][RX][DrawRequest][Raw] pool=' + $poolId + ' key=' + $currencyKey + ' default=' + $defaultAmount + ' cost=' + $cost + ' count=' + $drawCount + ' tenMin=' + $tenPullMinRarity + ' pityR=' + $pityRarity + ' pityT=' + $pityThreshold" filter="error" /> -->
+            <!-- <debug_text text="'[GACHA][RX][DrawRequest][Items] wares=' + Root.$DrawItemWares + ' weights=' + Root.$DrawItemWeights + ' rarities=' + Root.$DrawItemRarities" filter="error" /> -->
 
             <do_if value="not $poolId">
               <set_value name="$poolId" exact="'unknown'" />
             </do_if>
-            <do_if value="$poolId eq ''">
+            <do_if value="$poolId == ''">
               <set_value name="$poolId" exact="'unknown'" />
             </do_if>
             <do_if value="not $currencyKey">
               <set_value name="$currencyKey" exact="'primary'" />
             </do_if>
-            <do_if value="$currencyKey eq ''">
+            <do_if value="$currencyKey == ''">
               <set_value name="$currencyKey" exact="'primary'" />
             </do_if>
             <do_if value="not $defaultAmount">
@@ -289,52 +339,115 @@
             <do_if value="$drawCount lt 1">
               <set_value name="$drawCount" exact="1" />
             </do_if>
+            <do_if value="not $tenPullMinRarity or $tenPullMinRarity lt 0">
+              <set_value name="$tenPullMinRarity" exact="0" />
+            </do_if>
+            <do_if value="not $pityRarity or $pityRarity lt 0">
+              <set_value name="$pityRarity" exact="0" />
+            </do_if>
+            <do_if value="not $pityThreshold or $pityThreshold lt 0">
+              <set_value name="$pityThreshold" exact="0" />
+            </do_if>
 
             <set_value name="$currencyIndex" exact="Root.$RuntimeCurrencyKeys.indexof.{$currencyKey}" />
             <do_if value="not $currencyIndex">
               <append_to_list name="Root.$RuntimeCurrencyKeys" exact="$currencyKey" />
               <append_to_list name="Root.$RuntimeCurrencyValues" exact="$defaultAmount" />
               <set_value name="$currencyIndex" exact="Root.$RuntimeCurrencyKeys.count" />
-              <debug_text text="'[GACHA][State][DrawRequest] init key=' + $currencyKey + ' value=' + $defaultAmount" filter="error" />
+              <!-- <debug_text text="'[GACHA][State][DrawRequest] init key=' + $currencyKey + ' value=' + $defaultAmount" filter="error" /> -->
             </do_if>
             <set_value name="$currentCurrency" exact="Root.$RuntimeCurrencyValues.{$currencyIndex}" />
 
-            <debug_text text="'[GACHA][State][DrawRequest] before spend key=' + $currencyKey + ' idx=' + $currencyIndex + ' value=' + $currentCurrency" filter="error" />
+            <!-- <debug_text text="'[GACHA][State][DrawRequest] before spend key=' + $currencyKey + ' idx=' + $currencyIndex + ' value=' + $currentCurrency" filter="error" /> -->
             <do_if value="$currentCurrency lt $cost">
               <set_value name="$failPayload" exact="'fail|not_enough_currency|%s|%s|'.[$poolId, $currentCurrency]" />
-              <debug_text text="'[GACHA][TX][DrawResult][Fail] payload=' + $failPayload" filter="error" />
+              <!-- <debug_text text="'[GACHA][TX][DrawResult][Fail] payload=' + $failPayload" filter="error" /> -->
               <raise_lua_event name="'GS.Gacha.DrawResult'" param="$failPayload" />
             </do_if>
             <do_if value="$currentCurrency ge $cost">
               <set_value name="$newCurrency" exact="$currentCurrency - $cost" />
               <set_value name="Root.$RuntimeCurrencyValues.{$currencyIndex}" exact="$newCurrency" />
-              <debug_text text="'[GACHA][State][DrawRequest] after spend key=' + $currencyKey + ' idx=' + $currencyIndex + ' value=' + $newCurrency" filter="error" />
-              <debug_text text="'[GACHA][State][DrawRequest] keys=' + Root.$RuntimeCurrencyKeys + ' values=' + Root.$RuntimeCurrencyValues" filter="error" />
+              <!-- <debug_text text="'[GACHA][State][DrawRequest] after spend key=' + $currencyKey + ' idx=' + $currencyIndex + ' value=' + $newCurrency" filter="error" /> -->
+              <!-- <debug_text text="'[GACHA][State][DrawRequest] keys=' + Root.$RuntimeCurrencyKeys + ' values=' + Root.$RuntimeCurrencyValues" filter="error" /> -->
 
               <set_value name="$resultRewards" exact="''" />
+              <set_value name="$resultEntries" exact="[]" />
+              <set_value name="$resultRarities" exact="[]" />
+              <set_value name="$tenHasTarget" exact="0" />
+              <set_value name="$tenFirstLowIndex" exact="0" />
               <set_value name="$hasRewards" exact="0" />
               <set_value name="$rewardWares" exact="[]" />
               <set_value name="$itemCount" exact="Root.$DrawItemWares.count" />
               <set_value name="$weightCount" exact="Root.$DrawItemWeights.count" />
+              <set_value name="$rarityCount" exact="Root.$DrawItemRarities.count" />
               <set_value name="$pairCount" exact="$itemCount" />
               <do_if value="$weightCount lt $pairCount">
                 <set_value name="$pairCount" exact="$weightCount" />
+              </do_if>
+              <do_if value="$rarityCount lt $pairCount">
+                <set_value name="$pairCount" exact="$rarityCount" />
+              </do_if>
+
+              <set_value name="$pityEnabled" exact="0" />
+              <do_if value="$pityRarity gt 0 and $pityThreshold gt 0">
+                <set_value name="$pityEnabled" exact="1" />
+              </do_if>
+              <set_value name="$pityIndex" exact="Root.$RuntimePityPoolIds.indexof.{$poolId}" />
+              <do_if value="$pityEnabled ge 1 and not $pityIndex">
+                <append_to_list name="Root.$RuntimePityPoolIds" exact="$poolId" />
+                <append_to_list name="Root.$RuntimePityCounts" exact="0" />
+                <set_value name="$pityIndex" exact="Root.$RuntimePityPoolIds.count" />
+                <!-- <debug_text text="'[GACHA][State][Pity] init pool=' + $poolId + ' count=0'" filter="error" /> -->
+              </do_if>
+              <set_value name="$pityCount" exact="0" />
+              <do_if value="$pityEnabled ge 1 and $pityIndex">
+                <set_value name="$pityCount" exact="Root.$RuntimePityCounts.{$pityIndex}" />
               </do_if>
 
               <do_if value="$pairCount gt 0">
                 <set_value name="$drawIndex" exact="1" />
                 <do_while value="$drawIndex le $drawCount">
                   <set_value name="$selectedIndex" exact="0" />
+                  <set_value name="$forcePityThisDraw" exact="0" />
+                  <do_if value="$pityEnabled ge 1 and $pityCount ge ($pityThreshold - 1)">
+                    <set_value name="$forcePityThisDraw" exact="1" />
+                  </do_if>
                   <set_value name="$totalWeight" exact="0.0f" />
+                  <set_value name="$candidateCount" exact="0" />
                   <set_value name="$i" exact="1" />
                   <do_while value="$i le $pairCount">
-                    <set_value name="$w" exact="Root.$DrawItemWeights.{$i}" />
-                    <do_if value="not $w or $w le 0">
-                      <set_value name="$w" exact="1" />
+                    <set_value name="$itemRarity" exact="Root.$DrawItemRarities.{$i}" />
+                    <set_value name="$accept" exact="1" />
+                    <do_if value="$forcePityThisDraw ge 1 and $itemRarity lt $pityRarity">
+                      <set_value name="$accept" exact="0" />
                     </do_if>
-                    <set_value name="$totalWeight" exact="$totalWeight + $w" />
+                    <do_if value="$accept ge 1">
+                      <set_value name="$w" exact="Root.$DrawItemWeights.{$i}" />
+                      <do_if value="not $w or $w le 0">
+                        <set_value name="$w" exact="1" />
+                      </do_if>
+                      <set_value name="$candidateCount" exact="$candidateCount + 1" />
+                      <set_value name="$totalWeight" exact="$totalWeight + $w" />
+                    </do_if>
                     <set_value name="$i" exact="$i + 1" />
                   </do_while>
+
+                  <do_if value="$candidateCount lt 1">
+                    <do_if value="$forcePityThisDraw ge 1">
+                      <!-- <debug_text text="'[GACHA][Pity] pool=' + $poolId + ' no candidate for rarity>=' + $pityRarity + ', fallback normal draw'" filter="error" /> -->
+                    </do_if>
+                    <set_value name="$forcePityThisDraw" exact="0" />
+                    <set_value name="$totalWeight" exact="0.0f" />
+                    <set_value name="$i" exact="1" />
+                    <do_while value="$i le $pairCount">
+                      <set_value name="$w2" exact="Root.$DrawItemWeights.{$i}" />
+                      <do_if value="not $w2 or $w2 le 0">
+                        <set_value name="$w2" exact="1" />
+                      </do_if>
+                      <set_value name="$totalWeight" exact="$totalWeight + $w2" />
+                      <set_value name="$i" exact="$i + 1" />
+                    </do_while>
+                  </do_if>
                   <do_if value="$totalWeight le 0">
                     <set_value name="$totalWeight" exact="$pairCount" />
                   </do_if>
@@ -343,25 +456,57 @@
                   <set_value name="$accWeight" exact="0.0f" />
                   <set_value name="$i" exact="1" />
                   <do_while value="$i le $pairCount">
-                    <set_value name="$weightCandidate" exact="Root.$DrawItemWeights.{$i}" />
-                    <do_if value="not $weightCandidate or $weightCandidate le 0">
-                      <set_value name="$weightCandidate" exact="1" />
+                    <set_value name="$itemRarity2" exact="Root.$DrawItemRarities.{$i}" />
+                    <set_value name="$accept2" exact="1" />
+                    <do_if value="$forcePityThisDraw ge 1 and $itemRarity2 lt $pityRarity">
+                      <set_value name="$accept2" exact="0" />
                     </do_if>
-                    <set_value name="$accWeight" exact="$accWeight + $weightCandidate" />
-                    <do_if value="$selectedIndex lt 1 and $r le $accWeight">
-                      <set_value name="$selectedIndex" exact="$i" />
+                    <do_if value="$accept2 ge 1">
+                      <set_value name="$weightCandidate" exact="Root.$DrawItemWeights.{$i}" />
+                      <do_if value="not $weightCandidate or $weightCandidate le 0">
+                        <set_value name="$weightCandidate" exact="1" />
+                      </do_if>
+                      <set_value name="$accWeight" exact="$accWeight + $weightCandidate" />
+                      <do_if value="$selectedIndex lt 1 and $r le $accWeight">
+                        <set_value name="$selectedIndex" exact="$i" />
+                      </do_if>
                     </do_if>
                     <set_value name="$i" exact="$i + 1" />
                   </do_while>
 
                   <do_if value="$selectedIndex lt 1">
+                    <set_value name="$i" exact="$pairCount" />
+                    <do_while value="$i ge 1 and $selectedIndex lt 1">
+                      <set_value name="$itemRarity3" exact="Root.$DrawItemRarities.{$i}" />
+                      <set_value name="$accept3" exact="1" />
+                      <do_if value="$forcePityThisDraw ge 1 and $itemRarity3 lt $pityRarity">
+                        <set_value name="$accept3" exact="0" />
+                      </do_if>
+                      <do_if value="$accept3 ge 1">
+                        <set_value name="$selectedIndex" exact="$i" />
+                      </do_if>
+                      <set_value name="$i" exact="$i - 1" />
+                    </do_while>
+                  </do_if>
+                  <do_if value="$selectedIndex lt 1">
                     <set_value name="$selectedIndex" exact="$pairCount" />
                   </do_if>
                   <set_value name="$selectedWare" exact="Root.$DrawItemWares.{$selectedIndex}" />
-                  <debug_text text="'[GACHA][State][DrawRequest] pick i=' + $drawIndex + ' r=' + $r + ' idx=' + $selectedIndex + ' ware=' + $selectedWare" filter="error" />
+                  <set_value name="$selectedRarity" exact="Root.$DrawItemRarities.{$selectedIndex}" />
+                  <!-- <debug_text text="'[GACHA][State][DrawRequest] pick i=' + $drawIndex + ' r=' + $r + ' idx=' + $selectedIndex + ' ware=' + $selectedWare + ' rarity=' + $selectedRarity + ' forcePity=' + $forcePityThisDraw + ' pityCount=' + $pityCount" filter="error" /> -->
                   <set_value name="$selectedWareRef" exact="ware.{$selectedWare}" />
                   <append_to_list name="$rewardWares" exact="$selectedWareRef" />
                   <set_value name="$rewardEntry" exact="'%s:1'.[$selectedWare]" />
+                  <append_to_list name="$resultEntries" exact="$rewardEntry" />
+                  <append_to_list name="$resultRarities" exact="$selectedRarity" />
+                  <do_if value="$drawCount == 10 and $tenPullMinRarity gt 0">
+                    <do_if value="$selectedRarity ge $tenPullMinRarity">
+                      <set_value name="$tenHasTarget" exact="1" />
+                    </do_if>
+                    <do_if value="$tenFirstLowIndex lt 1 and $selectedRarity lt $tenPullMinRarity">
+                      <set_value name="$tenFirstLowIndex" exact="$drawIndex" />
+                    </do_if>
+                  </do_if>
                   <do_if value="$hasRewards lt 1">
                     <set_value name="$resultRewards" exact="$rewardEntry" />
                     <set_value name="$hasRewards" exact="1" />
@@ -369,22 +514,125 @@
                   <do_if value="$hasRewards ge 1 and $drawIndex gt 1">
                     <set_value name="$resultRewards" exact="'%s,%s'.[$resultRewards, $rewardEntry]" />
                   </do_if>
-                  <debug_text text="'[GACHA][State][DrawRequest] append entry=' + $rewardEntry + ' rewards_now=' + $resultRewards" filter="error" />
+                  <do_if value="$pityEnabled ge 1 and $selectedRarity ge $pityRarity">
+                    <set_value name="$pityCount" exact="0" />
+                  </do_if>
+                  <do_if value="$pityEnabled ge 1 and $selectedRarity lt $pityRarity">
+                    <set_value name="$pityCount" exact="$pityCount + 1" />
+                  </do_if>
+                  <do_if value="$pityEnabled ge 1 and $pityIndex">
+                    <set_value name="Root.$RuntimePityCounts.{$pityIndex}" exact="$pityCount" />
+                  </do_if>
+                  <!-- <debug_text text="'[GACHA][State][DrawRequest] append entry=' + $rewardEntry + ' rewards_now=' + $resultRewards" filter="error" /> -->
                   <set_value name="$drawIndex" exact="$drawIndex + 1" />
                 </do_while>
               </do_if>
+              <do_if value="$drawCount == 10 and $tenPullMinRarity gt 0">
+                    <set_value name="$hasTenPullTarget" exact="$tenHasTarget" />
+                    <set_value name="$replaceIndex" exact="$tenFirstLowIndex" />
+                    <set_value name="$replaceWare" exact="''" />
+                    <set_value name="$candidateCount10" exact="0" />
+                    <set_value name="$candidateTotalWeight10" exact="0.0f" />
+                    <do_if value="$replaceIndex lt 1">
+                      <set_value name="$i" exact="1" />
+                      <do_while value="$i le $resultRarities.count and $replaceIndex lt 1">
+                        <set_value name="$entryRarity10" exact="$resultRarities.{$i}" />
+                        <do_if value="$entryRarity10 lt $tenPullMinRarity">
+                          <set_value name="$replaceIndex" exact="$i" />
+                        </do_if>
+                        <set_value name="$i" exact="$i + 1" />
+                      </do_while>
+                    </do_if>
+                    <do_if value="$replaceIndex gt 0">
+                      <set_value name="$replaceWare" exact="$resultEntries.{$replaceIndex}" />
+                    </do_if>
+
+                    <do_if value="$hasTenPullTarget lt 1 and $replaceIndex gt 0">
+                      <set_value name="$i" exact="1" />
+                      <do_while value="$i le $pairCount">
+                        <set_value name="$itemRarity4" exact="Root.$DrawItemRarities.{$i}" />
+                        <do_if value="$itemRarity4 ge $tenPullMinRarity">
+                          <set_value name="$w10" exact="Root.$DrawItemWeights.{$i}" />
+                          <do_if value="not $w10 or $w10 le 0">
+                            <set_value name="$w10" exact="1" />
+                          </do_if>
+                          <set_value name="$candidateCount10" exact="$candidateCount10 + 1" />
+                          <set_value name="$candidateTotalWeight10" exact="$candidateTotalWeight10 + $w10" />
+                        </do_if>
+                        <set_value name="$i" exact="$i + 1" />
+                      </do_while>
+
+                      <do_if value="$candidateCount10 lt 1">
+                        <!-- <debug_text text="'[GACHA][TenPullGuarantee] pool=' + $poolId + ' no candidate for rarity>=' + $tenPullMinRarity + ', skip replace'" filter="error" /> -->
+                      </do_if>
+                      <do_if value="$candidateCount10 gt 0">
+                        <set_value name="$r10" exact="[0.0f, $candidateTotalWeight10].randominrange" />
+                        <set_value name="$acc10" exact="0.0f" />
+                        <set_value name="$selectedIdx10" exact="0" />
+                        <set_value name="$i" exact="1" />
+                        <do_while value="$i le $pairCount">
+                          <set_value name="$itemRarity5" exact="Root.$DrawItemRarities.{$i}" />
+                          <do_if value="$itemRarity5 ge $tenPullMinRarity">
+                            <set_value name="$w11" exact="Root.$DrawItemWeights.{$i}" />
+                            <do_if value="not $w11 or $w11 le 0">
+                              <set_value name="$w11" exact="1" />
+                            </do_if>
+                            <set_value name="$acc10" exact="$acc10 + $w11" />
+                            <do_if value="$selectedIdx10 lt 1 and $r10 le $acc10">
+                              <set_value name="$selectedIdx10" exact="$i" />
+                            </do_if>
+                          </do_if>
+                          <set_value name="$i" exact="$i + 1" />
+                        </do_while>
+                        <do_if value="$selectedIdx10 lt 1">
+                          <set_value name="$i" exact="$pairCount" />
+                          <do_while value="$i ge 1 and $selectedIdx10 lt 1">
+                            <set_value name="$itemRarity6" exact="Root.$DrawItemRarities.{$i}" />
+                            <do_if value="$itemRarity6 ge $tenPullMinRarity">
+                              <set_value name="$selectedIdx10" exact="$i" />
+                            </do_if>
+                            <set_value name="$i" exact="$i - 1" />
+                          </do_while>
+                        </do_if>
+                        <do_if value="$selectedIdx10 gt 0">
+                          <set_value name="$newWare10" exact="Root.$DrawItemWares.{$selectedIdx10}" />
+                          <set_value name="$newRarity10" exact="Root.$DrawItemRarities.{$selectedIdx10}" />
+                          <set_value name="$resultEntries.{$replaceIndex}" exact="'%s:1'.[$newWare10]" />
+                          <set_value name="$resultRarities.{$replaceIndex}" exact="$newRarity10" />
+                          <set_value name="$rewardWares.{$replaceIndex}" exact="ware.{$newWare10}" />
+                          <!-- <debug_text text="'[GACHA][TenPullGuarantee] pool=' + $poolId + ' replaced index=' + $replaceIndex + ' old=' + $replaceWare + ' new=' + $newWare10 + ' minR=' + $tenPullMinRarity" filter="error" /> -->
+                        </do_if>
+                      </do_if>
+                    </do_if>
+                    <do_if value="$hasTenPullTarget ge 1">
+                      <!-- <debug_text text="'[GACHA][TenPullGuarantee] pool=' + $poolId + ' already satisfied, skip replace'" filter="error" /> -->
+                    </do_if>
+                    <do_if value="$hasTenPullTarget lt 1 and $replaceIndex lt 1">
+                      <!-- <debug_text text="'[GACHA][TenPullGuarantee] pool=' + $poolId + ' no low-rarity slot found, skip replace'" filter="error" /> -->
+                    </do_if>
+              </do_if>
+              <do_if value="$resultEntries.count gt 0">
+                <!-- Rebuild with dynamic indexing only to avoid literal index ambiguity. -->
+                <set_value name="$i" exact="1" />
+                <set_value name="$resultRewards" exact="$resultEntries.{$i}" />
+                <set_value name="$i" exact="2" />
+                <do_while value="$i le $resultEntries.count">
+                  <set_value name="$resultRewards" exact="'%s,%s'.[$resultRewards, $resultEntries.{$i}]" />
+                  <set_value name="$i" exact="$i + 1" />
+                </do_while>
+              </do_if>
               <do_if value="$rewardWares.count gt 0">
-                <debug_text text="'[GACHA][Grant][Blueprints] wares=' + $rewardWares" filter="error" />
+                <!-- <debug_text text="'[GACHA][Grant][Blueprints] wares=' + $rewardWares" filter="error" /> -->
                 <add_blueprints wares="$rewardWares" />
               </do_if>
-              <debug_text text="'[GACHA][State][DrawRequest] rewards=' + $resultRewards" filter="error" />
+              <!-- <debug_text text="'[GACHA][State][DrawRequest] rewards=' + $resultRewards" filter="error" /> -->
 
               <set_value name="$syncPayload" exact="'%s|%s'.[$currencyKey, $newCurrency]" />
-              <debug_text text="'[GACHA][TX][CurrencySync] payload=' + $syncPayload" filter="error" />
+              <!-- <debug_text text="'[GACHA][TX][CurrencySync] payload=' + $syncPayload" filter="error" /> -->
               <raise_lua_event name="'GS.Gacha.CurrencySync'" param="$syncPayload" />
 
               <set_value name="$okPayload" exact="'ok|ok|%s|%s|%s'.[$drawCount, $newCurrency, $resultRewards]" />
-              <debug_text text="'[GACHA][TX][DrawResult][Ok] payload=' + $okPayload" filter="error" />
+              <!-- <debug_text text="'[GACHA][TX][DrawResult][Ok] payload=' + $okPayload" filter="error" /> -->
               <raise_lua_event name="'GS.Gacha.DrawResult'" param="$okPayload" />
             </do_if>
           </actions>
